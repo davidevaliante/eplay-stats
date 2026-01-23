@@ -9,7 +9,7 @@ run: build
 	./main
 
 # Start the application in the background with logging
-start: build
+start:
 	nohup ./main > output.log 2>&1 &
 	@echo "Application started in background. Check output.log for logs."
 
