@@ -3,6 +3,7 @@ package main
 import (
 	"eplay-reports/env"
 	"eplay-reports/handlers"
+	"eplay-reports/middleware"
 	"log"
 
 	"github.com/gin-gonic/gin"
@@ -23,6 +24,9 @@ func main() {
 	}
 
 	router := gin.Default()
+
+	// Apply IP whitelist middleware to all routes
+	router.Use(middleware.IPWhitelist())
 
 	router.GET("/api", handlers.RootGet)
 
