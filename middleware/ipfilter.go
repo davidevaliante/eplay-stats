@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	"log"
 	"net"
 	"net/http"
 	"strings"
@@ -20,9 +21,19 @@ func IPWhitelist() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		clientIP := getClientIP(c)
 
+		// Log for debugging
+		log.Printf("IP Check - ClientIP: %s, RemoteAddr: %s, X-Forwarded-For: %s, X-Real-IP: %s, Gin-ClientIP: %s",
+			clientIP,
+			c.Request.RemoteAddr,
+			c.GetHeader("X-Forwarded-For"),
+			c.GetHeader("X-Real-IP"),
+			c.ClientIP())
+
 		if !allowedIPs[clientIP] {
+			log.Printf("Access denied for IP: %s", clientIP)
 			c.AbortWithStatusJSON(http.StatusForbidden, gin.H{
 				"error": "Access denied: IP not allowed",
+				"ip":    clientIP,
 			})
 			return
 		}
