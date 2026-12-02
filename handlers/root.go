@@ -35,8 +35,8 @@ type APIResult struct {
 
 func RootGet(c *gin.Context) {
 	partnerID := env.Env.PartnerId
-	subscriptionKey := env.Env.SubriptionKey
-	serviceToken := env.Env.ServiceToken
+	serviceBusSignature := env.Env.ServiceBusSignature
+	apiToken := env.Env.ApiToken
 
 	startDateStr := c.Query("startdate")
 	endDateStr := c.Query("enddate")
@@ -71,8 +71,8 @@ func RootGet(c *gin.Context) {
 	}
 
 	apiURL := fmt.Sprintf(
-		"https://api-eplay24.azure-api.net/bi/stats_gb/GetBySkin?id_conto_partner=%s&token=%s&data_inizio=%s&data_fine=%s",
-		partnerID, serviceToken, startDateStr, endDateStr,
+		"https://api-eplay24.servicebus.windows.net/analytics/stats_gb/GetBySkin?id_conto_partner=%s&data_inizio=%s&data_fine=%s",
+		partnerID, startDateStr, endDateStr,
 	)
 
 	log.Printf("Making GET request to external API: %s", apiURL)
@@ -84,10 +84,12 @@ func RootGet(c *gin.Context) {
 		return
 	}
 
-	req.Header.Set("Ocp-Apim-Subscription-Key", subscriptionKey)
+	// Credentials go in headers only; gzip is negotiated automatically by the http client
+	req.Header.Set("ServiceBusAuthorization", serviceBusSignature)
+	req.Header.Set("X-Api-Token", apiToken)
 
 	client := &http.Client{
-		Timeout: 10 * time.Second,
+		Timeout: 60 * time.Second,
 	}
 	resp, err := client.Do(req)
 	if err != nil {
@@ -103,6 +105,12 @@ func RootGet(c *gin.Context) {
 	if err != nil {
 		log.Printf("Error reading response body: %v", err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to read response body"})
+		return
+	}
+
+	if resp.StatusCode != http.StatusOK {
+		log.Printf("External API returned status %d: %s", resp.StatusCode, body)
+		c.JSON(http.StatusBadGateway, gin.H{"error": fmt.Sprintf("External API returned status %d", resp.StatusCode)})
 		return
 	}
 

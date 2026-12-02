@@ -6,29 +6,31 @@ import (
 )
 
 type EnvContainer struct {
-	SubriptionKey string
-	ServiceToken  string
-	PartnerId     string
-	Port          string
+	ServiceBusSignature string
+	ApiToken            string
+	PartnerId           string
+	Port                string
 }
 
 var Env *EnvContainer
 
 func Read() error {
 	// Get environment variables
-	subscriptionKey := os.Getenv("SUBSCRIPTION_KEY")
-	serviceToken := os.Getenv("SERVICE_TOKEN")
+	serviceBusSignature := os.Getenv("SERVICE_BUS_SIGNATURE")
+	apiToken := os.Getenv("API_TOKEN")
 	partnerID := os.Getenv("PARTNER_ID")
 	port := os.Getenv("PORT")
 
-	env := &EnvContainer{
-		SubriptionKey: subscriptionKey,
-		ServiceToken:  serviceToken,
-		PartnerId:     partnerID,
-		Port:          port,
+	if serviceBusSignature == "" || apiToken == "" {
+		return fmt.Errorf("SERVICE_BUS_SIGNATURE and API_TOKEN must be set")
 	}
 
-	fmt.Println(env)
+	env := &EnvContainer{
+		ServiceBusSignature: serviceBusSignature,
+		ApiToken:            apiToken,
+		PartnerId:           partnerID,
+		Port:                port,
+	}
 
 	Env = env
 

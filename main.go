@@ -1,10 +1,11 @@
 package main
 
 import (
+	"log"
+
 	"eplay-reports/env"
 	"eplay-reports/handlers"
 	"eplay-reports/middleware"
-	"log"
 
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
@@ -20,7 +21,7 @@ func main() {
 
 	err = env.Read()
 	if err != nil {
-		log.Fatalf("Error reading env file")
+		log.Fatalf("Error reading env file: %v", err)
 	}
 
 	router := gin.Default()
@@ -35,3 +36,5 @@ func main() {
 		log.Fatalf("Failed to start server: %v", err)
 	}
 }
+
+// curl -H "Ocp-Apim-Subscription-Key: 26bdeb635aff4a7fa58aeed2c0084642" "https://api-eplay24.azure-api.net/bi/stats_gb/GetBySkin?id_conto_partner=1955034&token=t|_0p1pxrch0t_s3c0&data_inizio=2026-05-26&data_fine=2026-05-28"
