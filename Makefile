@@ -2,7 +2,7 @@
 
 # Build the application
 build:
-	go build -o main .
+	CGO_ENABLED=0 go build -o main .
 
 # Run the application in the foreground
 run: build
